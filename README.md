@@ -14,7 +14,7 @@ nihari, haleem, mandi, kabsa, shawarma…).
   meals grouped by Breakfast / Lunch / Dinner / Snacks, delete entries, water
   glasses counter (+ / −). Everything persists in `localStorage`.
 - **AI photo scan** — camera/upload with preview; sends the photo to Google
-  Gemini (`gemini-2.5-flash-lite`, JSON response) and returns dish, portion,
+  Gemini (`gemini-flash-latest`, JSON response) and returns dish, portion,
   calories, macros, confidence and alternatives. Result is shown on an editable
   confirmation card (rename, portion ½×/1×/1½×/2× with auto-scaled macros, meal
   slot) before anything is logged. **No key = no fake result** — the app shows
@@ -38,7 +38,7 @@ nihari, haleem, mandi, kabsa, shawarma…).
 1. User picks/takes a photo → the app downscales it to max 1024 px JPEG in the
    browser (nothing is uploaded anywhere except Google, on demand).
 2. On "Analyse with AI" the app calls
-   `generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent`
+   `generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent`
    with the image and a strict prompt demanding a single JSON object:
    `{dish, serving, calories, protein, carbs, fat, confidence, alternatives[]}`.
 3. The result is parsed and shown for confirmation — the user can rename the
@@ -68,7 +68,7 @@ public version:
 - Put a tiny **backend proxy** in front of Gemini (e.g. a Cloudflare Worker or
   Firebase Cloud Function): the app calls your proxy, the proxy holds the key
   server-side, enforces per-user daily limits, and forwards to Gemini.
-- Cost is tiny: on `gemini-2.5-flash-lite` a photo→JSON scan costs roughly
+- Cost is tiny: on `gemini-flash-latest` a photo→JSON scan costs roughly
   **$0.0005–$0.002 per scan**, so 10,000 scans ≈ $5–$20. Keep the free tier /
   BYO-key option for power users if you like.
 - Add Play-required pieces at that stage: privacy policy URL, data-safety
@@ -102,7 +102,7 @@ python3 -m http.server 8931
 - Nutrition values are **estimates** from standard published sources; real
   dishes vary with oil, recipe and portion. AI results are estimates too —
   that's why every AI result is user-confirmable before logging.
-- The AI model name (`gemini-2.5-flash-lite`) and free-tier limits are Google's
+- The AI model name (`gemini-flash-latest`) and free-tier limits are Google's
   and can change; if the model is renamed, update one string in `js/app.js`.
 - Water counter and diary are per-device (localStorage) — no account, no sync,
   no cloud backup in this version.

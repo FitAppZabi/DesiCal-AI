@@ -1,6 +1,6 @@
 /* DesiCal AI service worker — offline app shell + dish database.
    AI photo scan calls the Gemini API over the network and is never cached. */
-var CACHE = "desical-v2";
+var CACHE = "desical-v3";
 var ASSETS = [
   "./",
   "./index.html",

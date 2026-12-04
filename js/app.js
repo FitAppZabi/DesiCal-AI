@@ -425,7 +425,7 @@
 
   function callGemini() {
     var key = (state.settings.apiKey || "").trim();
-    var url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent?key=" + encodeURIComponent(key);
+    var url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=" + encodeURIComponent(key);
     var body = {
       contents: [{
         parts: [
