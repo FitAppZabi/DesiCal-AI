@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DesiCal AI — Desi & Middle Eastern Calorie Scanner</title>
+<meta name="description" content="Snap your meal, get calories. Nutrition estimates for biryani, karahi, shawarma, mandi and 100+ South Asian & Middle Eastern dishes.">
+<meta name="theme-color" content="#14532d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand">
+    <svg class="brand-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 30a16 15 0 0 1 32 0Z" fill="none" stroke="currentColor" stroke-width="3"/><path d="M4 36h40M14 36h20" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M24 12c-2-3 2-4 0-7M30 13c-2-3 2-4 0-7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>
+    <div>
+      <h1>DesiCal <span class="brand-ai">AI</span></h1>
+      <p class="brand-sub" data-i18n="tagline">Desi &amp; Middle Eastern calorie scanner</p>
+    </div>
+  </div>
+  <div class="header-date" id="headerDate"></div>
+</header>
+
+<main id="main">
+
+  <!-- ============ TODAY ============ -->
+  <section class="view active" id="view-today">
+    <div class="card ring-card">
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 200 200" role="img" aria-label="Daily calorie progress">
+          <circle class="ring-bg" cx="100" cy="100" r="84"></circle>
+          <circle class="ring-fg" id="ringFg" cx="100" cy="100" r="84"></circle>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-remaining" id="ringRemaining">0</div>
+          <div class="ring-label" data-i18n="kcalLeft">kcal left</div>
+          <div class="ring-sub"><span id="ringEaten">0</span> / <span id="ringGoal">2000</span> <span data-i18n="eaten">eaten</span></div>
+        </div>
+      </div>
+      <div class="macros">
+        <div class="macro">
+          <div class="macro-head"><span data-i18n="protein">Protein</span><b><span id="mProtein">0</span>g</b></div>
+          <div class="bar"><div class="bar-fill protein" id="barProtein"></div></div>
+        </div>
+        <div class="macro">
+          <div class="macro-head"><span data-i18n="carbs">Carbs</span><b><span id="mCarbs">0</span>g</b></div>
+          <div class="bar"><div class="bar-fill carbs" id="barCarbs"></div></div>
+        </div>
+        <div class="macro">
+          <div class="macro-head"><span data-i18n="fat">Fat</span><b><span id="mFat">0</span>g</b></div>
+          <div class="bar"><div class="bar-fill fat" id="barFat"></div></div>
+        </div>
+      </div>
+      <div class="water-row">
+        <span class="water-label">
+          <svg viewBox="0 0 24 24" class="mini-icon" aria-hidden="true"><path d="M12 3c3.5 4.2 6 7.6 6 10.5A6 6 0 0 1 6 13.5C6 10.6 8.5 7.2 12 3Z" fill="currentColor"/></svg>
+          <span data-i18n="water">Water</span>
+        </span>
+        <div class="water-ctrl">
+          <button class="round-btn" id="waterMinus" aria-label="Remove a glass">−</button>
+          <span class="water-count"><b id="waterCount">0</b> <span data-i18n="glasses">glasses</span></span>
+          <button class="round-btn" id="waterPlus" aria-label="Add a glass">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="mealsContainer"></div>
+
+    <div class="quick-actions">
+      <button class="btn btn-primary" id="quickScan">
+        <svg viewBox="0 0 24 24" class="btn-icon" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <span data-i18n="scanMeal">Scan a meal</span>
+      </button>
+      <button class="btn btn-ghost" id="quickSearch">
+        <svg viewBox="0 0 24 24" class="btn-icon" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span data-i18n="searchFood">Search food</span>
+      </button>
+    </div>
+    <p class="fineprint" data-i18n="estimatesNote">All calorie &amp; nutrition values are estimates.</p>
+  </section>
+
+  <!-- ============ SCAN ============ -->
+  <section class="view" id="view-scan">
+    <h2 class="view-title" data-i18n="scanTitle">Scan your meal</h2>
+    <p class="view-sub" data-i18n="scanSub">Take a photo of your plate — AI estimates the dish, calories and macros. Works best with one dish per photo.</p>
+
+    <div class="card scan-card">
+      <div class="scan-preview" id="scanPreview">
+        <svg viewBox="0 0 24 24" class="scan-placeholder-icon" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+        <p data-i18n="noPhoto">No photo yet</p>
+      </div>
+      <input type="file" id="photoInput" accept="image/*" capture="environment" hidden>
+      <div class="scan-btns">
+        <button class="btn btn-primary" id="btnTakePhoto" data-i18n="takePhoto">Take / choose photo</button>
+        <button class="btn btn-accent" id="btnAnalyze" disabled data-i18n="analyze">Analyse with AI</button>
+      </div>
+      <p class="scan-status" id="scanStatus"></p>
+    </div>
+
+    <div class="card no-key-card" id="noKeyCard">
+      <h3 data-i18n="noKeyTitle">AI photo scan needs a free API key</h3>
+      <p data-i18n="noKeyBody">Add your free Google Gemini API key in Settings to switch on AI photo scanning. The key stays only on this device. AI scan needs an internet connection.</p>
+      <div class="scan-btns">
+        <button class="btn btn-primary" id="btnGoSettings" data-i18n="openSettings">Open Settings</button>
+        <button class="btn btn-ghost" id="btnManualPick" data-i18n="manualPick">Or pick the dish manually</button>
+      </div>
+    </div>
+
+    <div class="card ai-result-card hidden" id="aiResultCard">
+      <h3 data-i18n="aiResult">AI result — check &amp; adjust</h3>
+      <label class="field"><span data-i18n="dishName">Dish</span>
+        <input type="text" id="aiDishName">
+      </label>
+      <p class="ai-serving" id="aiServing"></p>
+      <p class="ai-conf" id="aiConfidence"></p>
+      <div class="portion-row" id="aiPortions" role="group" aria-label="Portion size">
+        <button data-mult="0.5">½×</button><button data-mult="1" class="sel">1×</button><button data-mult="1.5">1½×</button><button data-mult="2">2×</button>
+      </div>
+      <div class="ai-nutrition" id="aiNutrition"></div>
+      <div class="alt-row" id="aiAlternatives"></div>
+      <label class="field"><span data-i18n="addTo">Add to</span>
+        <select id="aiMealSlot">
+          <option value="breakfast" data-i18n="breakfast">Breakfast</option>
+          <option value="lunch" data-i18n="lunch">Lunch</option>
+          <option value="dinner" data-i18n="dinner">Dinner</option>
+          <option value="snacks" data-i18n="snacks">Snacks</option>
+        </select>
+      </label>
+      <button class="btn btn-primary btn-block" id="btnAiAdd" data-i18n="addToDiary">Add to diary</button>
+    </div>
+  </section>
+
+  <!-- ============ SEARCH ============ -->
+  <section class="view" id="view-search">
+    <h2 class="view-title" data-i18n="searchTitle">Food database</h2>
+    <p class="view-sub" data-i18n="searchSub">No photo? No problem — tap any dish to choose a portion and add it to today's diary.</p>
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" class="search-icon" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input type="search" id="searchInput" data-i18n-ph="searchPh" placeholder="Search biryani, shawarma, daal…">
+    </div>
+    <div class="chips" id="catChips">
+      <button class="chip sel" data-cat="all" data-i18n="catAll">All</button>
+      <button class="chip" data-cat="desi" data-i18n="catDesi">Desi</button>
+      <button class="chip" data-cat="mideast" data-i18n="catMideast">Middle Eastern</button>
+      <button class="chip" data-cat="global" data-i18n="catGlobal">Global</button>
+      <button class="chip" data-cat="drinks" data-i18n="catDrinks">Drinks</button>
+      <button class="chip" data-cat="desserts" data-i18n="catDesserts">Desserts</button>
+    </div>
+    <p class="result-count" id="resultCount"></p>
+    <div class="dish-list" id="dishList"></div>
+    <p class="fineprint" data-i18n="estimatesNote">All calorie &amp; nutrition values are estimates.</p>
+  </section>
+
+  <!-- ============ HISTORY ============ -->
+  <section class="view" id="view-history">
+    <h2 class="view-title" data-i18n="historyTitle">Last 7 days</h2>
+    <p class="view-sub" data-i18n="historySub">Your week at a glance. A day with nothing logged shows 0 — log meals on the Today tab and they appear here.</p>
+    <div class="card">
+      <div class="chart" id="weekChart" role="img" aria-label="Calories per day, last 7 days"></div>
+      <div class="chart-goal-note"><span class="goal-dot"></span> <span data-i18n="dailyGoal">Daily goal</span>: <b id="chartGoal">2000</b> kcal</div>
+    </div>
+    <div id="historyList"></div>
+  </section>
+
+  <!-- ============ SETTINGS ============ -->
+  <section class="view" id="view-settings">
+    <h2 class="view-title" data-i18n="settingsTitle">Settings</h2>
+
+    <div class="card">
+      <h3 data-i18n="goalTitle">Daily calorie goal</h3>
+      <div class="portion-row" id="goalPresets">
+        <button data-goal="1500">1500</button>
+        <button data-goal="1800">1800</button>
+        <button data-goal="2000">2000</button>
+        <button data-goal="2200">2200</button>
+        <button data-goal="2500">2500</button>
+      </div>
+      <label class="field"><span data-i18n="customGoal">Custom goal (kcal)</span>
+        <input type="number" id="goalCustom" min="800" max="6000" step="10">
+      </label>
+      <button class="btn btn-primary btn-block" id="btnSaveGoal" data-i18n="saveGoal">Save goal</button>
+    </div>
+
+    <div class="card">
+      <h3 data-i18n="calcTitle">Estimate my goal</h3>
+      <p class="card-note" data-i18n="calcNote">Uses the Mifflin-St Jeor formula — a standard estimate, not medical advice.</p>
+      <div class="grid2">
+        <label class="field"><span data-i18n="weight">Weight (kg)</span><input type="number" id="msjWeight" min="25" max="400"></label>
+        <label class="field"><span data-i18n="height">Height (cm)</span><input type="number" id="msjHeight" min="100" max="250"></label>
+        <label class="field"><span data-i18n="age">Age</span><input type="number" id="msjAge" min="10" max="100"></label>
+        <label class="field"><span data-i18n="sex">Sex</span>
+          <select id="msjSex"><option value="male" data-i18n="male">Male</option><option value="female" data-i18n="female">Female</option></select>
+        </label>
+      </div>
+      <label class="field"><span data-i18n="activity">Activity level</span>
+        <select id="msjActivity">
+          <option value="1.2" data-i18n="actSed">Sedentary (desk job)</option>
+          <option value="1.375" data-i18n="actLight">Light (1–3 workouts/week)</option>
+          <option value="1.55" selected data-i18n="actMod">Moderate (3–5 workouts/week)</option>
+          <option value="1.725" data-i18n="actHigh">Active (6–7 workouts/week)</option>
+        </select>
+      </label>
+      <label class="field"><span data-i18n="aim">Aim</span>
+        <select id="msjAim">
+          <option value="-500" data-i18n="aimLose">Lose weight (−500)</option>
+          <option value="0" selected data-i18n="aimKeep">Maintain weight</option>
+          <option value="300" data-i18n="aimGain">Gain weight (+300)</option>
+        </select>
+      </label>
+      <button class="btn btn-ghost btn-block" id="btnCalcGoal" data-i18n="calcBtn">Calculate suggestion</button>
+      <p class="calc-result" id="calcResult"></p>
+      <button class="btn btn-primary btn-block hidden" id="btnApplyCalc">Apply</button>
+    </div>
+
+    <div class="card">
+      <h3 data-i18n="apiTitle">AI scan — Gemini API key</h3>
+      <p class="card-note" data-i18n="apiNote">Your key is stored only in this browser on this device and is sent only to Google when you scan a photo. It is never sent anywhere else.</p>
+      <label class="field"><span data-i18n="apiKeyLabel">Gemini API key</span>
+        <input type="password" id="apiKeyInput" placeholder="AIza…" autocomplete="off">
+      </label>
+      <div class="scan-btns">
+        <button class="btn btn-primary" id="btnSaveKey" data-i18n="saveKey">Save key</button>
+        <button class="btn btn-ghost" id="btnClearKey" data-i18n="clearKey">Remove</button>
+      </div>
+      <p class="card-note"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" data-i18n="getKey">Get a free key from Google AI Studio</a> · <span id="keyStatus"></span></p>
+    </div>
+
+    <div class="card">
+      <h3 data-i18n="privacyTitle">Your privacy</h3>
+      <p data-i18n="privacyBody">No account and no sign-up. Your diary, water log and settings stay only on this device, inside this browser — DesiCal AI has no server and nothing is uploaded to us. Your Gemini API key also stays on this device and is sent only to Google when you scan a photo. When you scan, that photo is sent to Google Gemini for analysis.</p>
+    </div>
+
+    <div class="card">
+      <h3 data-i18n="prefsTitle">Preferences</h3>
+      <div class="pref-row">
+        <span data-i18n="darkMode">Dark mode</span>
+        <button class="switch" id="themeToggle" role="switch" aria-checked="false"><span class="knob"></span></button>
+      </div>
+      <div class="pref-row">
+        <span data-i18n="language">Language</span>
+        <select id="langSelect"><option value="en">English</option><option value="ur">اردو (Urdu)</option></select>
+      </div>
+    </div>
+
+    <div class="card about-card">
+      <h3 data-i18n="aboutTitle">About &amp; disclaimer</h3>
+      <p data-i18n="aboutBody">DesiCal AI gives nutrition estimates for South Asian &amp; Middle Eastern foods based on standard published values and AI photo analysis. Actual calories vary with recipe, oil and portion size. This app is for general information only and is not medical or dietary advice. If you have a medical condition, are pregnant, or manage diabetes, please consult a qualified health professional before changing your diet.</p>
+      <p class="card-note">DesiCal AI · by Zabi Ullah Apps · <span id="dishCountNote"></span></p>
+    </div>
+  </section>
+</main>
+
+<!-- ============ DISH SHEET (portion picker) ============ -->
+<div class="sheet-backdrop hidden" id="sheetBackdrop"></div>
+<div class="sheet hidden" id="dishSheet" role="dialog" aria-modal="true">
+  <div class="sheet-handle"></div>
+  <h3 id="sheetDishName"></h3>
+  <p class="sheet-serving" id="sheetServing"></p>
+  <p class="sheet-cat" id="sheetCat"></p>
+  <div class="portion-row" id="sheetPortions">
+    <button data-mult="0.5">½×</button><button data-mult="1" class="sel">1×</button><button data-mult="1.5">1½×</button><button data-mult="2">2×</button>
+  </div>
+  <div class="ai-nutrition" id="sheetNutrition"></div>
+  <p class="fineprint" data-i18n="estimatesNote">All calorie &amp; nutrition values are estimates.</p>
+  <label class="field"><span data-i18n="addTo">Add to</span>
+    <select id="sheetMealSlot">
+      <option value="breakfast" data-i18n="breakfast">Breakfast</option>
+      <option value="lunch" data-i18n="lunch">Lunch</option>
+      <option value="dinner" data-i18n="dinner">Dinner</option>
+      <option value="snacks" data-i18n="snacks">Snacks</option>
+    </select>
+  </label>
+  <button class="btn btn-primary btn-block" id="btnSheetAdd" data-i18n="addToDiary">Add to diary</button>
+  <button class="btn btn-ghost btn-block" id="btnSheetCancel" data-i18n="cancel">Cancel</button>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<nav class="bottom-nav" aria-label="Main">
+  <button class="nav-btn sel" data-view="today">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-6v-6H10v6H4Z" fill="currentColor"/></svg>
+    <span data-i18n="navToday">Today</span>
+  </button>
+  <button class="nav-btn" data-view="scan">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    <span data-i18n="navScan">Scan</span>
+  </button>
+  <button class="nav-btn" data-view="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <span data-i18n="navSearch">Search</span>
+  </button>
+  <button class="nav-btn" data-view="history">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M11 20V4M17 20v-8M21 20H3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    <span data-i18n="navHistory">History</span>
+  </button>
+  <button class="nav-btn" data-view="settings">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 0 0 12 8.5Z" fill="currentColor"/><path d="M19 12a7 7 0 0 0-.14-1.4l2-1.55-2-3.46-2.36.95a7 7 0 0 0-2.42-1.4L13.7 2.6h-3.4l-.38 2.54a7 7 0 0 0-2.42 1.4l-2.36-.95-2 3.46 2 1.55a7 7 0 0 0 0 2.8l-2 1.55 2 3.46 2.36-.95a7 7 0 0 0 2.42 1.4l.38 2.54h3.4l.38-2.54a7 7 0 0 0 2.42-1.4l2.36.95 2-3.46-2-1.55c.1-.45.14-.92.14-1.4Z" fill="currentColor" opacity=".45"/></svg>
+    <span data-i18n="navSettings">Settings</span>
+  </button>
+</nav>
+
+<script src="js/db.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
