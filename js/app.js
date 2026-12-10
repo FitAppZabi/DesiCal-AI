@@ -158,7 +158,7 @@
   }
   window.DesicalCore = { scaleDish: scaleDish, dayTotals: dayTotals, todayKey: todayKey };
   window.Desical = {
-    state: function () { return state; },
+    // NOTE: state (incl. the user's API key) is intentionally NOT exposed here.
     addDish: function (dishId, mult, meal, dateKey) {
       var d = dishById(dishId); if (!d) return null;
       var s = scaleDish(d, mult);
@@ -349,7 +349,9 @@
     $("#sheetDishName").textContent = dish.name;
     $("#sheetServing").textContent = dish.serving;
     var catNames = { desi: t("catDesi"), mideast: t("catMideast"), global: t("catGlobal"), drinks: t("catDrinks"), desserts: t("catDesserts") };
-    $("#sheetCat").innerHTML = '<span class="cat-tag">' + catNames[dish.cat] + "</span>";
+    var catTag = el("span", "cat-tag", catNames[dish.cat]);
+    $("#sheetCat").innerHTML = "";
+    $("#sheetCat").appendChild(catTag);
     $("#sheetMealSlot").value = defaultMealByTime();
     var upd = function () { $("#sheetNutrition").innerHTML = nutritionHTML(scaleDish(dish, sheetMult)); };
     setPortionRow($("#sheetPortions"), 1, function (m) { sheetMult = m; upd(); });
@@ -425,7 +427,8 @@
 
   function callGemini() {
     var key = (state.settings.apiKey || "").trim();
-    var url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=" + encodeURIComponent(key);
+    // Key goes in a header, never in the URL (URLs end up in logs/history).
+    var url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent";
     var body = {
       contents: [{
         parts: [
@@ -437,7 +440,7 @@
     };
     return fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "x-goog-api-key": key },
       body: JSON.stringify(body)
     }).then(function (res) {
       if (!res.ok) return res.text().then(function (txt) { throw new Error("HTTP " + res.status + ": " + txt.slice(0, 160)); });
