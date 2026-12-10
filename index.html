@@ -6,6 +6,8 @@
 <title>DesiCal AI — Desi & Middle Eastern Calorie Scanner</title>
 <meta name="description" content="Snap your meal, get calories. Nutrition estimates for biryani, karahi, shawarma, mandi and 100+ South Asian & Middle Eastern dishes.">
 <meta name="theme-color" content="#14532d">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src https://generativelanguage.googleapis.com; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -219,7 +221,7 @@
       <h3 data-i18n="apiTitle">AI scan — Gemini API key</h3>
       <p class="card-note" data-i18n="apiNote">Your key is stored only in this browser on this device and is sent only to Google when you scan a photo. It is never sent anywhere else.</p>
       <label class="field"><span data-i18n="apiKeyLabel">Gemini API key</span>
-        <input type="password" id="apiKeyInput" placeholder="AIza…" autocomplete="off">
+        <input type="password" id="apiKeyInput" placeholder="AIza…" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
       </label>
       <div class="scan-btns">
         <button class="btn btn-primary" id="btnSaveKey" data-i18n="saveKey">Save key</button>
